@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FFF8EC" />
+<title>El Truco de Miel para la Memoria</title>
+</head>
+<body>
+<style>
+/* ============================================================
+   El Truco de Miel para la Memoria — prototipo navegable
+   Paleta cálida fija: crema · ámbar · marrón · salvia
+   ============================================================ */
+
+:root{
+  --crema:#FFF8EC;
+  --papel:#FDF6E3;
+  --papel-alto:#FFFDF7;
+  --ambar:#E8A33D;
+  --ambar-hondo:#C9821B;
+  --ambar-claro:#F3BE63;
+  --ambar-velo:#FBEDD3;
+  --tinta:#3B2F1E;
+  --tinta-media:#6B5940;
+  --tinta-suave:#8C7A5F;
+  --salvia:#7FA86B;
+  --salvia-velo:#E9F1E3;
+  --linea:#F0E2C4;
+  --linea-fuerte:#E6D3AC;
+  --fondo:#F1E2C2;
+  --alerta:#B4633A;
+  --alerta-velo:#FAEBE1;
+
+  --sombra:0 10px 30px -12px rgba(201,130,27,.25);
+  --sombra-alta:0 20px 50px -18px rgba(201,130,27,.38);
+  --sombra-pulsada:0 4px 14px -8px rgba(201,130,27,.3);
+
+  --r-tarjeta:24px;
+  --r-boton:16px;
+  --r-chip:999px;
+
+  --fuente:ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,sans-serif;
+  --t:200ms cubic-bezier(.32,.72,.35,1);
+}
+
+/* Sólo el entorno alrededor del móvil reacciona al tema del lector.
+   El producto conserva su mundo cálido en cualquier caso. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --fondo:#241C10; }
+}
+:root[data-theme="dark"]{ --fondo:#241C10; }
+
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+
+body{
+  margin:0;
+  background:var(--fondo);
+  color:var(--tinta);
+  font-family:var(--fuente);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+
+button{ font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+:focus-visible{ outline:2.5px solid var(--ambar-hondo); outline-offset:3px; border-radius:6px; }
+::selection{ background:var(--ambar-claro); color:var(--tinta); }
+
+/* ---------- Escenario ---------- */
+.escenario{
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:0;
+}
+.aparato{
+  position:relative;
+  width:100%;
+  max-width:420px;
+  height:100dvh;
+  background:var(--crema);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  isolation:isolate;
+}
+.pie-escenario{ display:none; }
+
+@media (min-width:600px) and (min-height:680px){
+  .escenario{ padding:28px 20px 34px; }
+  .aparato{
+    height:min(880px, calc(100dvh - 108px));
+    border-radius:44px;
+    box-shadow:var(--sombra-alta), 0 0 0 1px rgba(201,130,27,.16), 0 0 0 10px rgba(255,248,236,.55);
+  }
+  .pie-escenario{
+    display:block;
+    margin:0;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:rgba(107,89,64,.7);
+  }
+  :root[data-theme="dark"] .pie-escenario,
+  :root:not([data-theme="light"]) .pie-escenario{ color:rgba(240,226,196,.55); }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]) .pie-escenario{ color:rgba(107,89,64,.7); }
+  }
+}
+
+/* ---------- Vista con scroll ---------- */
+.vista{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:var(--linea-fuerte) transparent;
+}
+.vista::-webkit-scrollbar{ width:6px; }
+.vista::-webkit-scrollbar-thumb{ background:var(--linea-fuerte); border-radius:99px; }
+
+.lienzo{
+  padding:0 20px 30px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  animation:entra .26s cubic-bezier(.32,.72,.35,1) both;
+}
+@keyframes entra{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+
+/* ---------- Cabecera ---------- */
+.cabecera{
+  padding:calc(env(safe-area-inset-top) + 22px) 20px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.marca{ display:flex; align-items:center; gap:11px; min-width:0; }
+.gota{ width:38px; height:38px; flex:none; filter:drop-shadow(0 4px 10px rgba(201,130,27,.3)); }
+.marca-txt{ min-width:0; }
+.marca-txt b{
+  display:block;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1.15;
+}
+.marca-txt span{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--tinta-suave);
+  margin-top:2px;
+}
+.racha-chip{
+  margin-left:auto;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:7px 12px 7px 10px;
+  border-radius:var(--r-chip);
+  background:var(--ambar-velo);
+  border:1px solid var(--linea-fuerte);
+  font-size:13px;
+  font-weight:800;
+  color:var(--ambar-hondo);
+  font-variant-numeric:tabular-nums;
+}
+.racha-chip svg{ width:15px; height:15px; }
+
+/* ---------- Tipografía de sección ---------- */
+.rotulo{
+  margin:6px 0 -6px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--tinta-suave);
+}
+.titular{
+  margin:0;
+  font-size:26px;
+  line-height:1.18;
+  font-weight:800;
+  letter-spacing:-.025em;
+  text-wrap:balance;
+}
+.bajada{
+  margin:6px 0 0;
+  font-size:14.5px;
+  line-height:1.55;
+  color:var(--tinta-media);
+  max-width:34ch;
+}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta{
+  background:var(--papel);
+  border:1px solid var(--linea);
+  border-radius:var(--r-tarjeta);
+  box-shadow:var(--sombra);
+  padding:18px;
+}
+.tarjeta-plana{ box-shadow:none; background:var(--papel-alto); }
+
+.pila{ display:flex; flex-direction:column; gap:12px; }
+.pila-fina{ display:flex; flex-direction:column; gap:8px; }
+
+/* ---------- Acciones de Inicio ---------- */
+.paso-accion{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  text-align:left;
+  padding:15px 14px;
+  background:var(--papel);
+  border:1px solid var(--linea);
+  border-radius:var(--r-tarjeta);
+  box-shadow:var(--sombra);
+  transition:transform var(--t), box-shadow var(--t), border-color var(--t);
+}
+.paso-accion:hover{ border-color:var(--linea-fuerte); }
+.paso-accion:active{ transform:scale(.98); box-shadow:var(--sombra-pulsada); }
+.orden{
+  flex:none;
+  width:34px; height:34px;
+  border-radius:12px;
+  display:grid; place-items:center;
+  background:linear-gradient(160deg,var(--ambar-claro),var(--ambar-hondo));
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 6px 14px -8px rgba(201,130,27,.7);
+}
+.paso-cuerpo{ min-width:0; flex:1; }
+.paso-cuerpo b{ display:block; font-size:15.5px; font-weight:750; letter-spacing:-.01em; }
+.paso-cuerpo span{ display:block; font-size:13px; line-height:1.45; color:var(--tinta-media); margin-top:2px; }
+.flecha{ flex:none; width:18px; height:18px; color:var(--ambar-hondo); opacity:.75; }
+
+/* ---------- Selector de horario ---------- */
+.opcion{
+  width:100%;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  text-align:left;
+  padding:14px;
+  border-radius:18px;
+  border:1.5px solid var(--linea);
+  background:var(--papel-alto);
+  transition:transform var(--t), border-color var(--t), background var(--t), box-shadow var(--t);
+}
+.opcion:active{ transform:scale(.98); }
+.opcion[aria-checked="true"]{
+  border-color:var(--ambar);
+  background:var(--ambar-velo);
+  box-shadow:var(--sombra);
+}
+.radio{
+  flex:none;
+  width:21px; height:21px;
+  margin-top:1px;
+  border-radius:50%;
+  border:2px solid var(--linea-fuerte);
+  display:grid; place-items:center;
+  transition:border-color var(--t), background var(--t);
+}
+.opcion[aria-checked="true"] .radio{ border-color:var(--ambar-hondo); background:var(--ambar-hondo); }
+.radio i{
+  width:8px; height:8px; border-radius:50%; background:#fff;
+  transform:scale(0); transition:transform var(--t);
+}
+.opcion[aria-checked="true"] .radio i{ transform:scale(1); }
+.opcion-txt{ min-width:0; }
+.opcion-txt b{ font-size:15px; font-weight:750; letter-spacing:-.01em; }
+.opcion-txt p{ margin:2px 0 0; font-size:13px; color:var(--tinta-media); line-height:1.45; }
+.marca-rec{
+  display:inline-block;
+  margin-left:7px;
+  padding:3px 8px;
+  border-radius:var(--r-chip);
+  background:var(--ambar-hondo);
+  color:#fff;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  vertical-align:2px;
+}
+
+/* ---------- Interruptores ---------- */
+.fila-toggle{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  text-align:left;
+  padding:15px 16px;
+  background:var(--papel);
+  border:1px solid var(--linea);
+  border-radius:var(--r-tarjeta);
+  box-shadow:var(--sombra);
+  transition:transform var(--t);
+}
+.fila-toggle:active{ transform:scale(.98); }
+.fila-toggle .ico{ flex:none; width:20px; height:20px; color:var(--ambar-hondo); }
+.fila-toggle-txt{ flex:1; min-width:0; }
+.fila-toggle-txt b{ display:block; font-size:14.5px; font-weight:750; }
+.fila-toggle-txt span{ display:block; font-size:12.5px; color:var(--tinta-media); line-height:1.4; margin-top:1px; }
+.palanca{
+  flex:none;
+  width:50px; height:30px;
+  border-radius:var(--r-chip);
+  background:var(--linea-fuerte);
+  padding:3px;
+  transition:background var(--t);
+}
+.palanca i{
+  display:block;
+  width:24px; height:24px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(59,47,30,.22);
+  transition:transform var(--t);
+}
+[aria-checked="true"] > .palanca{ background:var(--ambar-hondo); }
+[aria-checked="true"] > .palanca i{ transform:translateX(20px); }
+
+/* ---------- Enlaces a subpantallas ---------- */
+.enlace{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  text-align:left;
+  padding:15px 16px;
+  background:var(--papel-alto);
+  border:1px solid var(--linea);
+  border-radius:var(--r-tarjeta);
+  transition:transform var(--t), background var(--t), border-color var(--t);
+}
+.enlace:hover{ background:var(--papel); border-color:var(--linea-fuerte); }
+.enlace:active{ transform:scale(.98); }
+.enlace .glifo{
+  flex:none; width:36px; height:36px; border-radius:12px;
+  display:grid; place-items:center;
+  background:var(--ambar-velo); color:var(--ambar-hondo);
+}
+.enlace .glifo svg{ width:19px; height:19px; }
+.enlace b{ flex:1; font-size:15px; font-weight:750; letter-spacing:-.01em; }
+
+/* ---------- Racha grande ---------- */
+.racha-caja{
+  display:flex; align-items:center; gap:16px;
+  background:linear-gradient(155deg,#FFF3DC,#FBE7C4);
+  border:1px solid var(--linea-fuerte);
+  border-radius:var(--r-tarjeta);
+  box-shadow:var(--sombra);
+  padding:18px;
+}
+.racha-num{
+  font-size:44px; font-weight:800; line-height:1;
+  letter-spacing:-.04em;
+  color:var(--ambar-hondo);
+  font-variant-numeric:tabular-nums;
+}
+.racha-caja p{ margin:0; font-size:13.5px; line-height:1.45; color:var(--tinta-media); }
+.racha-caja b{ display:block; font-size:15px; color:var(--tinta); font-weight:750; }
+
+/* ---------- Listas de ingredientes ---------- */
+.ingr{
+  display:flex; align-items:center; gap:13px;
+  padding:12px 0;
+  border-bottom:1px solid var(--linea);
+}
+.ingr:last-child{ border-bottom:0; padding-bottom:0; }
+.ingr:first-child{ padding-top:0; }
+.ingr .glifo{
+  flex:none; width:38px; height:38px; border-radius:13px;
+  display:grid; place-items:center;
+  background:var(--ambar-velo); color:var(--ambar-hondo);
+}
+.ingr .glifo svg{ width:20px; height:20px; }
+.ingr-txt{ flex:1; min-width:0; }
+.ingr-txt b{ display:block; font-size:14.5px; font-weight:700; letter-spacing:-.01em; }
+.ingr-txt span{ display:block; font-size:12.5px; color:var(--tinta-media); margin-top:1px; }
+.medida{
+  flex:none;
+  font-size:12.5px; font-weight:750;
+  color:var(--ambar-hondo);
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  max-width:9ch;
+  line-height:1.3;
+}
+.ingr-bloqueado{ opacity:.45; }
+.ingr-bloqueado .glifo{ background:#F4EEE0; color:var(--tinta-suave); }
+.ingr-bloqueado .medida{ color:var(--tinta-suave); }
+
+/* ---------- Checklist de pasos ---------- */
+.paso{
+  width:100%;
+  display:flex; align-items:flex-start; gap:13px;
+  text-align:left;
+  padding:14px;
+  border-radius:18px;
+  border:1.5px solid var(--linea);
+  background:var(--papel-alto);
+  transition:transform var(--t), background var(--t), border-color var(--t);
+}
+.paso:active{ transform:scale(.98); }
+.paso[aria-checked="true"]{ background:var(--salvia-velo); border-color:#C6DBB8; }
+.casilla{
+  flex:none; width:24px; height:24px; border-radius:9px;
+  border:2px solid var(--linea-fuerte);
+  display:grid; place-items:center;
+  color:#fff;
+  transition:background var(--t), border-color var(--t);
+}
+.casilla svg{ width:14px; height:14px; transform:scale(0); transition:transform var(--t); }
+[aria-checked="true"] > .casilla{ background:var(--salvia); border-color:var(--salvia); }
+[aria-checked="true"] > .casilla svg{ transform:scale(1); }
+.paso-txt{ flex:1; min-width:0; }
+.paso-num{
+  font-size:10.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--tinta-suave); display:block; margin-bottom:2px;
+}
+.paso-txt p{ margin:0; font-size:14.5px; line-height:1.45; font-weight:600; }
+.paso[aria-checked="true"] .paso-txt p{ color:var(--tinta-media); }
+.nota-mes2{
+  display:flex; gap:7px; align-items:flex-start;
+  margin-top:8px; padding:8px 10px;
+  border-radius:11px;
+  background:var(--ambar-velo);
+  border:1px solid var(--linea-fuerte);
+  font-size:12.5px; line-height:1.4;
+  color:var(--ambar-hondo);
+  font-weight:600;
+}
+.nota-mes2 svg{ flex:none; width:14px; height:14px; margin-top:2px; }
+
+/* ---------- Botones ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  padding:15px 20px;
+  border-radius:var(--r-boton);
+  font-size:15.5px; font-weight:750; letter-spacing:-.01em;
+  transition:transform var(--t), box-shadow var(--t), background var(--t), border-color var(--t);
+}
+.btn:active{ transform:scale(.98); }
+.btn svg{ width:19px; height:19px; }
+.btn-lleno{
+  background:linear-gradient(160deg,var(--ambar),var(--ambar-hondo));
+  color:#fff;
+  box-shadow:0 10px 24px -12px rgba(201,130,27,.85);
+}
+.btn-lleno:active{ box-shadow:var(--sombra-pulsada); }
+.btn-borde{
+  background:var(--papel-alto);
+  border:1.5px solid var(--linea-fuerte);
+  color:var(--tinta);
+}
+.btn-borde:hover{ background:var(--papel); }
+.btn-hecho{ background:var(--salvia-velo); border:1.5px solid #C6DBB8; color:#4E7239; }
+.btn-ancho{ width:100%; }
+.btn-fino{ padding:11px 15px; font-size:13.5px; border-radius:13px; }
+
+.barra-botones{ display:flex; gap:10px; }
+.barra-botones .btn{ flex:1; }
+
+/* ---------- Compras ---------- */
+.compra{
+  width:100%;
+  display:flex; align-items:flex-start; gap:13px;
+  text-align:left; padding:14px;
+  border-radius:18px;
+  border:1.5px solid var(--linea);
+  background:var(--papel-alto);
+  transition:transform var(--t), background var(--t), border-color var(--t);
+}
+.compra:active{ transform:scale(.98); }
+.compra[aria-checked="true"]{ background:var(--salvia-velo); border-color:#C6DBB8; }
+.compra-txt b{ display:block; font-size:15px; font-weight:750; letter-spacing:-.01em; }
+.compra-txt span{ display:block; font-size:12.5px; color:var(--tinta-media); margin-top:2px; line-height:1.4; }
+.compra[aria-checked="true"] .compra-txt b{ text-decoration:line-through; text-decoration-color:rgba(127,168,107,.6); color:var(--tinta-media); }
+
+/* Test de 30 s */
+.duelo{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.duelo-col{
+  border-radius:18px;
+  padding:14px 12px;
+  text-align:center;
+  border:1.5px solid var(--linea);
+  background:var(--papel-alto);
+}
+.duelo-col.buena{ border-color:var(--salvia); background:var(--salvia-velo); }
+.duelo-col.mala{ border-color:#E4CDBE; background:var(--alerta-velo); }
+.duelo-col svg{ width:78px; height:78px; display:block; margin:0 auto 8px; }
+.duelo-tit{ font-size:14.5px; font-weight:800; letter-spacing:-.01em; }
+.duelo-veredicto{
+  display:inline-block; margin-top:5px;
+  padding:4px 10px; border-radius:var(--r-chip);
+  font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+}
+.duelo-col.buena .duelo-veredicto{ background:var(--salvia); color:#fff; }
+.duelo-col.mala .duelo-veredicto{ background:var(--alerta); color:#fff; }
+
+.criterio{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  padding:11px 0;
+  border-bottom:1px solid var(--linea);
+  font-size:13px;
+  line-height:1.4;
+}
+.criterio:last-child{ border-bottom:0; padding-bottom:0; }
+.criterio-clave{
+  grid-column:1 / -1;
+  font-size:10.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--tinta-suave);
+  margin-bottom:-4px;
+}
+.criterio b{ font-weight:700; }
+.criterio .si{ color:#4E7239; }
+.criterio .no{ color:var(--alerta); }
+
+/* País */
+.paises{
+  display:flex; gap:8px;
+  overflow-x:auto;
+  padding:2px 20px 6px;
+  margin:0 -20px;
+  scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);
+}
+.paises::-webkit-scrollbar{ display:none; }
+.pais{
+  flex:none;
+  display:inline-flex; align-items:center; gap:7px;
+  padding:9px 14px;
+  border-radius:var(--r-chip);
+  border:1.5px solid var(--linea);
+  background:var(--papel-alto);
+  font-size:13.5px; font-weight:700; white-space:nowrap;
+  transition:transform var(--t), background var(--t), border-color var(--t), color var(--t);
+}
+.pais:active{ transform:scale(.98); }
+.pais[aria-pressed="true"]{ background:var(--ambar-hondo); border-color:var(--ambar-hondo); color:#fff; }
+.pais .bandera{ font-size:16px; line-height:1; }
+
+.consejo{
+  display:flex; gap:11px;
+  padding:15px 16px;
+  border-radius:var(--r-tarjeta);
+  background:var(--ambar-velo);
+  border:1px solid var(--linea-fuerte);
+}
+.consejo svg{ flex:none; width:19px; height:19px; color:var(--ambar-hondo); margin-top:1px; }
+.consejo p{ margin:0; font-size:13.5px; line-height:1.5; color:var(--tinta-media); }
+.consejo b{ color:var(--tinta); font-weight:750; }
+
+.presupuesto{
+  text-align:center;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--tinta-media);
+  padding:14px;
+  border:1.5px dashed var(--linea-fuerte);
+  border-radius:var(--r-tarjeta);
+}
+.presupuesto b{ color:var(--ambar-hondo); font-variant-numeric:tabular-nums; }
+
+/* ---------- Progreso ---------- */
+.rejilla{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:8px;
+}
+.dia{
+  aspect-ratio:1;
+  border-radius:13px;
+  display:grid; place-items:center;
+  font-size:12.5px; font-weight:750;
+  font-variant-numeric:tabular-nums;
+  background:var(--papel-alto);
+  border:1.5px solid var(--linea);
+  color:var(--tinta-suave);
+}
+.dia.hecho{ background:var(--salvia); border-color:var(--salvia); color:#fff; }
+.dia.perdido{ border-style:dashed; border-color:var(--linea-fuerte); background:transparent; }
+.dia.hoy{ border-color:var(--ambar-hondo); border-width:2.5px; border-style:solid; color:var(--ambar-hondo); }
+.dia.hoy.hecho{ color:#fff; }
+.dia.futuro{ opacity:.42; }
+
+.leyenda{ display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--tinta-media); font-weight:600; }
+.leyenda i{ display:inline-block; width:11px; height:11px; border-radius:4px; margin-right:5px; vertical-align:-1px; }
+
+.metrica{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.metrica-caja{
+  background:var(--papel);
+  border:1px solid var(--linea);
+  border-radius:18px;
+  padding:14px;
+  box-shadow:var(--sombra);
+}
+.metrica-caja span{
+  display:block;
+  font-size:10.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--tinta-suave);
+}
+.metrica-caja b{
+  display:block; margin-top:4px;
+  font-size:26px; font-weight:800; letter-spacing:-.03em; line-height:1.1;
+  color:var(--ambar-hondo);
+  font-variant-numeric:tabular-nums;
+}
+.metrica-caja em{ font-style:normal; font-size:12.5px; color:var(--tinta-media); }
+
+.barra{
+  height:10px; border-radius:99px;
+  background:var(--linea);
+  overflow:hidden;
+  margin-top:10px;
+}
+.barra i{
+  display:block; height:100%;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--ambar-claro),var(--ambar-hondo));
+  transition:width 420ms cubic-bezier(.32,.72,.35,1);
+}
+.insignia{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:6px 12px; border-radius:var(--r-chip);
+  font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+}
+.insignia svg{ width:14px; height:14px; }
+.insignia.activa{ background:var(--salvia); color:#fff; }
+.insignia.espera{ background:var(--ambar-velo); color:var(--ambar-hondo); border:1px solid var(--linea-fuerte); }
+
+/* ---------- Contenido editorial (por qué / errores) ---------- */
+.motivo{
+  display:flex; gap:14px;
+  padding:16px 0;
+  border-bottom:1px solid var(--linea);
+}
+.motivo:last-child{ border-bottom:0; padding-bottom:0; }
+.motivo:first-child{ padding-top:0; }
+.motivo .glifo{
+  flex:none; width:42px; height:42px; border-radius:14px;
+  display:grid; place-items:center;
+  background:var(--ambar-velo); color:var(--ambar-hondo);
+}
+.motivo .glifo svg{ width:22px; height:22px; }
+.motivo b{ display:block; font-size:15.5px; font-weight:800; letter-spacing:-.015em; }
+.motivo p{ margin:4px 0 0; font-size:13.5px; line-height:1.55; color:var(--tinta-media); }
+
+.cierre{
+  padding:18px;
+  border-radius:var(--r-tarjeta);
+  background:linear-gradient(155deg,#FFF3DC,#FBE7C4);
+  border:1px solid var(--linea-fuerte);
+  font-size:15px; line-height:1.55; font-weight:650;
+  text-wrap:balance;
+}
+.cierre svg{ width:22px; height:22px; color:var(--ambar-hondo); display:block; margin-bottom:8px; }
+
+.error-item{
+  display:flex; gap:13px;
+  padding:14px;
+  border-radius:18px;
+  background:var(--alerta-velo);
+  border:1px solid #EFDACB;
+}
+.error-item .glifo{
+  flex:none; width:32px; height:32px; border-radius:11px;
+  display:grid; place-items:center;
+  background:var(--alerta); color:#fff;
+}
+.error-item .glifo svg{ width:18px; height:18px; }
+.error-item b{ display:block; font-size:14.5px; font-weight:750; letter-spacing:-.01em; }
+.error-item p{ margin:2px 0 0; font-size:13px; line-height:1.45; color:var(--tinta-media); }
+
+/* ---------- Aviso legal ---------- */
+.aviso{
+  margin-top:4px;
+  text-align:center;
+  font-size:11.5px;
+  line-height:1.5;
+  color:var(--tinta-suave);
+  padding:0 8px;
+  text-wrap:balance;
+}
+
+/* ---------- Barra de pestañas ---------- */
+.pestanas{
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:2px;
+  padding:8px 8px calc(env(safe-area-inset-bottom) + 10px);
+  background:rgba(255,248,236,.92);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--linea);
+}
+.pest{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px 4px 6px;
+  border-radius:14px;
+  color:var(--tinta-suave);
+  transition:color var(--t), background var(--t), transform var(--t);
+}
+.pest:active{ transform:scale(.94); }
+.pest svg{ width:23px; height:23px; }
+.pest span{ font-size:10.5px; font-weight:750; letter-spacing:.01em; }
+.pest[aria-selected="true"]{ color:var(--ambar-hondo); background:var(--ambar-velo); }
+
+/* ---------- Superposiciones ---------- */
+.capa{
+  position:absolute; inset:0;
+  z-index:20;
+  background:var(--crema);
+  display:flex; flex-direction:column;
+  animation:sube .26s cubic-bezier(.32,.72,.35,1) both;
+}
+@keyframes sube{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+
+.capa-cab{
+  flex:none;
+  display:flex; align-items:center; gap:12px;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px 12px;
+  border-bottom:1px solid var(--linea);
+  background:var(--crema);
+}
+.volver{
+  flex:none;
+  width:40px; height:40px;
+  border-radius:14px;
+  display:grid; place-items:center;
+  background:var(--papel);
+  border:1px solid var(--linea);
+  color:var(--tinta);
+  transition:transform var(--t), background var(--t);
+}
+.volver:active{ transform:scale(.94); }
+.volver svg{ width:19px; height:19px; }
+.capa-cab h2{
+  margin:0;
+  font-size:17px; font-weight:800; letter-spacing:-.02em;
+  text-wrap:balance;
+}
+
+/* ---------- Temporizador ---------- */
+.crono{
+  flex:1; min-height:0;
+  display:flex; flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding:22px 24px calc(env(safe-area-inset-bottom) + 24px);
+  overflow-y:auto;
+  text-align:center;
+}
+.crono-fase{
+  font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--tinta-suave);
+}
+.anillo{ position:relative; width:230px; max-width:62vw; aspect-ratio:1; }
+/* Sólo el SVG del anillo gira; el glifo del centro se queda derecho. */
+.anillo > svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.anillo-pista{ fill:none; stroke:var(--linea); stroke-width:11; }
+.anillo-avance{
+  fill:none;
+  stroke:url(#degCrono);
+  stroke-width:11;
+  stroke-linecap:round;
+  transition:stroke-dashoffset 120ms linear, stroke var(--t);
+}
+.anillo-avance.completo{ stroke:var(--salvia); }
+.anillo-centro{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px;
+}
+.crono-num{
+  font-size:56px; font-weight:800; letter-spacing:-.05em; line-height:1;
+  font-variant-numeric:tabular-nums;
+  color:var(--tinta);
+}
+.crono-num svg{ width:58px; height:58px; display:block; color:var(--salvia); }
+.crono-seg{ font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--tinta-suave); }
+.crono-tit{ margin:0; font-size:22px; font-weight:800; letter-spacing:-.025em; text-wrap:balance; }
+.crono-desc{ margin:5px 0 0; font-size:14px; color:var(--tinta-media); line-height:1.5; max-width:30ch; }
+.crono-mandos{ display:flex; gap:10px; width:100%; max-width:320px; }
+.crono-mandos .btn{ flex:1; }
+.crono-puntos{ display:flex; gap:7px; align-items:center; }
+.punto{
+  width:8px; height:8px; border-radius:50%;
+  background:var(--linea-fuerte);
+  transition:background var(--t), transform var(--t);
+}
+.punto.activo{ background:var(--ambar-hondo); transform:scale(1.35); }
+.punto.listo{ background:var(--salvia); }
+.crono-final{
+  display:flex; flex-direction:column; gap:10px; align-items:center;
+  padding:16px;
+  border-radius:var(--r-tarjeta);
+  background:var(--salvia-velo);
+  border:1px solid #C6DBB8;
+  width:100%; max-width:320px;
+}
+.crono-final b{ font-size:15.5px; font-weight:800; }
+.crono-final p{ margin:0; font-size:13.5px; color:var(--tinta-media); line-height:1.5; }
+
+/* ---------- Brindis ---------- */
+.brindis{
+  position:absolute;
+  left:50%; bottom:calc(env(safe-area-inset-bottom) + 92px);
+  transform:translate(-50%,14px);
+  z-index:40;
+  display:flex; align-items:center; gap:9px;
+  padding:12px 18px;
+  border-radius:var(--r-chip);
+  background:var(--tinta);
+  color:var(--crema);
+  font-size:13.5px; font-weight:700;
+  box-shadow:0 16px 34px -14px rgba(59,47,30,.6);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity var(--t), transform var(--t);
+  white-space:nowrap;
+  max-width:calc(100% - 40px);
+}
+.brindis.visible{ opacity:1; transform:translate(-50%,0); }
+.brindis svg{ width:16px; height:16px; color:var(--ambar-claro); }
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
+
+<div class="escenario">
+  <div class="aparato">
+    <main class="vista" id="vista"></main>
+    <nav class="pestanas" id="pestanas" role="tablist" aria-label="Secciones"></nav>
+    <div id="capa"></div>
+    <div class="brindis" id="brindis" role="status" aria-live="polite"></div>
+  </div>
+  <p class="pie-escenario">Prototipo navegable · datos de ejemplo</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1 · Iconografía — SVG dibujado a mano, sin librerías
+   ============================================================ */
+const sv = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + (extra || '') + '</svg>';
+
+const IC = {
+  gota: '<svg class="gota" viewBox="0 0 40 40" aria-hidden="true">'
+    + '<defs><linearGradient id="degGota" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#F3BE63"/><stop offset="1" stop-color="#C9821B"/></linearGradient></defs>'
+    + '<path d="M20 3.5c0 0 11.5 12.4 11.5 20.1A11.5 11.5 0 0 1 20 35.1 11.5 11.5 0 0 1 8.5 23.6C8.5 15.9 20 3.5 20 3.5Z" fill="url(#degGota)"/>'
+    + '<path d="M15.4 25.4a5.2 5.2 0 0 0 3.1 4.4" stroke="rgba(255,248,236,.85)" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
+    + '<ellipse cx="15.6" cy="17.4" rx="2.1" ry="3.1" fill="rgba(255,248,236,.42)" transform="rotate(-18 15.6 17.4)"/>'
+    + '</svg>',
+
+  casa: sv('<path d="M3.6 10.4 12 3.6l8.4 6.8V20a1 1 0 0 1-1 1h-4.6v-6H9.2v6H4.6a1 1 0 0 1-1-1Z"/>'),
+  taza: sv('<path d="M4.5 8.5h12v6.2a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5Z"/><path d="M16.5 10.2h1.6a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8 5.6c.8-.9.8-1.6 0-2.4M12 5.6c.8-.9.8-1.6 0-2.4"/>'),
+  cesta: sv('<path d="M3.4 8.6h17.2l-1.5 10a2 2 0 0 1-2 1.7H6.9a2 2 0 0 1-2-1.7Z"/><path d="M8.3 8.6 11 3.4M15.7 8.6 13 3.4M9.4 12.6v4.2M14.6 12.6v4.2"/>'),
+  grafico: sv('<path d="M4 20.2V4.4"/><path d="M4 20.2h16"/><path d="M8 17V12.3M12.4 17V7.6M16.8 17v-6.4"/>'),
+
+  reloj: sv('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/>'),
+  campana: sv('<path d="M6.6 10.2a5.4 5.4 0 0 1 10.8 0c0 4.2 1.5 5.6 1.5 5.6H5.1s1.5-1.4 1.5-5.6Z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/>'),
+  llama: sv('<path d="M12.4 3.2s.9 3.1-1.4 5.3c-2.4 2.3-4.3 3.9-4.3 6.9a5.3 5.3 0 0 0 10.6 0c0-2-1-3.3-1-3.3s-.3 1.6-1.6 1.9c.6-2.7-.4-6.5-2.3-10.8Z"/>'),
+  chispa: sv('<path d="M12 3.2 13.7 9l5.8 1.7-5.8 1.7L12 18.2 10.3 12.4 4.5 10.7 10.3 9Z"/><path d="M18.6 3.4v2.8M17.2 4.8H20"/>'),
+  alerta: sv('<path d="M12 4.4 2.9 19.4h18.2Z"/><path d="M12 10v3.6M12 16.7v.1"/>'),
+  cheque: sv('<path d="M4.6 12.6 9.4 17.4 19.4 6.9" stroke-width="3"/>'),
+  izq: sv('<path d="M14.6 5.2 7.8 12l6.8 6.8"/>'),
+  der: sv('<path d="M9.4 5.2 16.2 12l-6.8 6.8"/>'),
+  play: sv('<path d="M8 5.4 18.4 12 8 18.6Z" fill="currentColor"/>'),
+  pausa: sv('<path d="M9.2 5.4v13.2M14.8 5.4v13.2" stroke-width="2.4"/>'),
+  reinicio: sv('<path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.2"/><path d="M19.8 4.2v4.2h-4.2"/>'),
+  cerrar: sv('<path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/>'),
+  crono: sv('<circle cx="12" cy="13.4" r="7.6"/><path d="M12 9.6v3.8l2.6 1.6"/><path d="M9.4 2.8h5.2M18.6 6.4l1.6-1.6"/>'),
+  brujula: sv('<circle cx="12" cy="12" r="8.4"/><path d="M14.9 9.1 13.4 13.4 9.1 14.9 10.6 10.6Z"/>'),
+  hoja: sv('<path d="M20 4.4c0 8.6-4.6 12.6-9.5 12.6a4.9 4.9 0 0 1-5-4.8C5.5 7.2 11.7 4.4 20 4.4Z"/><path d="M4.6 19.6C6 15.2 9.2 11.6 13.4 9.6"/>'),
+  panal: sv('<path d="M12 3.2 18.4 6.9v7.4L12 18l-6.4-3.7V6.9Z"/><path d="M12 9.1l2.8 1.6v3.2L12 15.5l-2.8-1.6v-3.2Z"/>'),
+  frasco: sv('<path d="M9.4 3.2h5.2v2.6l2.4 3v10.4a1.6 1.6 0 0 1-1.6 1.6H8.6A1.6 1.6 0 0 1 7 19.2V8.8l2.4-3Z"/><path d="M7 13.4c1.8-1.4 3.4.9 5 0s3.2-1.4 5 0"/>'),
+  canela: sv('<path d="M6.2 6.4c0-1.6 1.2-2.8 2.8-2.8h6.4c1.6 0 2.8 1.2 2.8 2.8v11.2c0 1.6-1.2 2.8-2.8 2.8H9c-1.6 0-2.8-1.2-2.8-2.8Z"/><path d="M10.4 3.6v16.8M14 3.6v16.8"/>'),
+  raiz: sv('<path d="M9.6 5.4c2.3 0 3.4 1.7 3.4 3.5 0 1.4 1 2.3 2.4 2.3 2.2 0 3.8 1.7 3.8 3.9 0 2.6-2.2 4.5-5 4.5-5.2 0-9.2-3.6-9.2-8.4 0-3.4 2-5.8 4.6-5.8Z"/>'
+       + '<path d="M6.6 9.2c-1.4-.5-2.2-1.6-2.4-3.2 1.7-.2 2.9.4 3.6 1.7"/>'
+       + '<path d="M9.8 12.2c.9.7 1.5 1.7 1.8 2.9M13.4 14.2c.7.5 1.2 1.2 1.5 2.1"/>'),
+  agua: sv('<path d="M12 3.4s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11Z"/><path d="M9 14.6a3 3 0 0 0 2 2.6"/>'),
+  pimienta: sv('<circle cx="8.4" cy="9.4" r="2.4"/><circle cx="15.2" cy="7.8" r="2"/><circle cx="12.6" cy="14.6" r="2.6"/><circle cx="6.6" cy="16" r="1.6"/>'),
+  candado: sv('<rect x="4.8" y="10.4" width="14.4" height="9.4" rx="2.6"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>'),
+  calendario: sv('<rect x="3.6" y="5.4" width="16.8" height="15" rx="3"/><path d="M3.6 10h16.8M8.4 3.4v3.6M15.6 3.4v3.6"/>'),
+  taza2: sv('<path d="M5 4.6h9v7.2a4.5 4.5 0 0 1-9 0Z"/><path d="M14 6.6h1.8a2.4 2.4 0 0 1 0 4.8H14"/><path d="M3.4 18.4h13.8"/>'),
+  termo: sv('<path d="M10.4 13.6V4.8a1.8 1.8 0 0 1 3.6 0v8.8a4 4 0 1 1-3.6 0Z"/><path d="M12.2 8.4v6.4"/>'),
+  gotaSimple: sv('<path d="M12 3.4s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11Z"/>'),
+  vaso: sv('<path d="M6 4.6h12l-1.4 14.2a1.8 1.8 0 0 1-1.8 1.6H9.2a1.8 1.8 0 0 1-1.8-1.6Z"/><path d="M6.7 11.4h10.6"/>'),
+  leche: sv('<path d="M8.4 3.4h7.2v3l2 3.4v9.8a1.8 1.8 0 0 1-1.8 1.8H8.2a1.8 1.8 0 0 1-1.8-1.8V9.8l2-3.4Z"/><path d="M6.4 13.4h11.2"/>'),
+  fuego: sv('<path d="M12.4 3.2s.9 3.1-1.4 5.3c-2.4 2.3-4.3 3.9-4.3 6.9a5.3 5.3 0 0 0 10.6 0c0-2-1-3.3-1-3.3"/>'),
+  fabrica: sv('<path d="M3.4 20.4V10l5.2 3.4V10l5.2 3.4V6.6l7 3v10.8Z"/>'),
+  info: sv('<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 7.9v.1"/>')
+};
+
+/* ============================================================
+   2 · Estado en memoria
+   ============================================================ */
+const S = {
+  pestana:'inicio',
+  capa:null,                 // 'porque' | 'errores' | 'crono'
+  horario:'noche',
+  recordatorio:true,
+  mes2:false,
+  pasos:[false,false,false,false,false],
+  compras:{ miel:false, canela:false, curcuma:false, pimienta:false },
+  pais:'mx',
+  hoy:12,
+  ciclo:30,
+  hechos:new Set([1,2,3,5,6,7,8,9,10,11]),
+  scroll:{}
+};
+
+const FASES = [
+  { paso:2, titulo:'Revuelve la cúrcuma', desc:'Disuelve bien la cúrcuma en el agua tibia, sin grumos.', seg:30 },
+  { paso:3, titulo:'Añade la canela',     desc:'Incorpora la canela de Ceilán y sigue revolviendo suave.', seg:20 }
+];
+
+const T = { fase:0, restanteMs:FASES[0].seg*1000, corriendo:false, ultimoTic:0, rafId:0, fin:false };
+
+const HORARIOS = [
+  { id:'noche',    titulo:'30 min antes de dormir',   nota:'La opción recomendada para la mayoría', rec:true },
+  { id:'ayunas',   titulo:'20 min antes del desayuno', nota:'En ayunas, para empezar el día',        rec:false },
+  { id:'entre',    titulo:'Entre comidas',             nota:'Deja 2–3 h respecto a tus comidas',      rec:false }
+];
+
+const PASOS = [
+  'Calienta el agua tibia (40–45 °C).',
+  'Añade la cúrcuma y revuelve 30 s.',
+  'Añade la canela y revuelve 20 s.',
+  'Añade la miel al final e integra suave.',
+  'Bébela de inmediato, en sorbos lentos. No la guardes.'
+];
+
+const PAISES = [
+  { id:'mx',    bandera:'🇲🇽', nombre:'México',    consejo:'Busca <b>miel de apicultor local</b> y canela de Ceilán o de Sri Lanka en tiendas naturistas.' },
+  { id:'co',    bandera:'🇨🇴', nombre:'Colombia',  consejo:'Consigue <b>miel pura en plazas de mercado</b>; la cúrcuma la encuentras en tiendas andinas.' },
+  { id:'ar',    bandera:'🇦🇷', nombre:'Argentina', consejo:'Pide <b>miel de campo en dietéticas</b> y pide expresamente Ceilán, no la canela común.' },
+  { id:'br',    bandera:'🇧🇷', nombre:'Brasil',    consejo:'<b>Mel silvestre em feiras</b>; pregunta por canela do Ceilão y açafrão-da-terra.' },
+  { id:'cl',    bandera:'🇨🇱', nombre:'Chile',     consejo:'Elige <b>miel de bosque nativo</b>; la canela Ceylán está en almacenes naturistas.' },
+  { id:'otro',  bandera:'🌎', nombre:'Otro país LATAM', consejo:'Pide siempre <b>miel cruda y canela de Ceilán</b>; confírmalo con el test de 30 s.' }
+];
+
+const COMPRAS = [
+  { id:'miel',     ico:'frasco',   nombre:'Miel cruda oscura', nota:'Sin filtrar ni pasteurizar' },
+  { id:'canela',   ico:'canela',   nombre:'Canela de Ceilán',  nota:'Evita la Cassia' },
+  { id:'curcuma',  ico:'raiz',     nombre:'Cúrcuma en polvo',  nota:'Color naranja intenso' },
+  { id:'pimienta', ico:'pimienta', nombre:'Pimienta negra',    nota:'Para el mes 2' }
+];
+
+const ERRORES = [
+  { ico:'taza2',   titulo:'Café o cafeína en la toma',        nota:'Interfiere con la absorción.' },
+  { ico:'fuego',   titulo:'Recalentar tras añadir la miel',   nota:'El calor degrada la miel cruda.' },
+  { ico:'reloj',   titulo:'Prepararla con anticipación',      nota:'Pierde propiedades al reposar.' },
+  { ico:'leche',   titulo:'Lácteos en la misma toma',         nota:'Restan absorción a la cúrcuma.' },
+  { ico:'fabrica', titulo:'Miel procesada',                   nota:'Se queda sin las enzimas de la cruda.' },
+  { ico:'canela',  titulo:'Cassia a diario',                  nota:'Su cumarina no es ideal para uso diario.' }
+];
+
+/* ============================================================
+   3 · Utilidades
+   ============================================================ */
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function racha(){
+  let d = S.hechos.has(S.hoy) ? S.hoy : S.hoy - 1;
+  let n = 0;
+  while (d >= 1 && S.hechos.has(d)) { n++; d--; }
+  return n;
+}
+const diasParaMes2 = () => Math.max(0, (S.ciclo + 1) - S.hoy);
+const enMes2 = () => S.mes2 || S.hoy > S.ciclo;
+
+let brindisId = 0;
+function brindis(texto){
+  const el = $('#brindis');
+  el.innerHTML = IC.chispa + '<span>' + esc(texto) + '</span>';
+  el.classList.add('visible');
+  clearTimeout(brindisId);
+  brindisId = setTimeout(() => el.classList.remove('visible'), 2400);
+}
+
+const avisoLegal = '<p class="aviso">Información educativa; no sustituye el consejo de un profesional de la salud.</p>';
+
+/* ============================================================
+   4 · Pantallas
+   ============================================================ */
+
+function cabecera(){
+  return '<header class="cabecera">'
+    + '<div class="marca">' + IC.gota
+    + '<span class="marca-txt"><b>El Truco de Miel</b><span>para la memoria</span></span></div>'
+    + '<span class="racha-chip">' + IC.llama + racha() + ' días</span>'
+    + '</header>';
+}
+
+function vistaInicio(){
+  const acciones = [
+    { n:1, ico:'cesta', titulo:'Consigue los ingredientes', nota:'Miel cruda, canela de Ceilán y cúrcuma', accion:'ir-compras' },
+    { n:2, ico:'taza',  titulo:'Prepara tu bebida',         nota:'Sigue la receta paso a paso con el temporizador guiado', accion:'ir-receta' },
+    { n:3, ico:'reloj', titulo:'Elige tu horario',          nota:'Fija un momento fijo del día', accion:'ir-horario' }
+  ].map(a =>
+    '<button class="paso-accion" data-accion="' + a.accion + '">'
+    + '<span class="orden">' + a.n + '</span>'
+    + '<span class="paso-cuerpo"><b>' + a.titulo + '</b><span>' + a.nota + '</span></span>'
+    + '<span class="flecha">' + IC.der + '</span></button>'
+  ).join('');
+
+  const horarios = HORARIOS.map(h =>
+    '<button class="opcion" role="radio" aria-checked="' + (S.horario === h.id) + '" data-accion="horario" data-id="' + h.id + '">'
+    + '<span class="radio"><i></i></span>'
+    + '<span class="opcion-txt"><b>' + h.titulo + (h.rec ? '<span class="marca-rec">Recomendada</span>' : '') + '</b>'
+    + '<p>' + h.nota + '</p></span></button>'
+  ).join('');
+
+  const horarioActivo = HORARIOS.find(h => h.id === S.horario).titulo;
+  const r = racha();
+
+  return cabecera() + '<div class="lienzo">'
+
+    + '<div><h1 class="titular">Tu ritual de hoy</h1>'
+    + '<p class="bajada">Tres pasos para empezar. Después, sólo repetirlo cada día a la misma hora.</p></div>'
+
+    + '<div class="pila">' + acciones + '</div>'
+
+    + '<p class="rotulo" id="horario">Elige tu horario</p>'
+    + '<div class="tarjeta"><div class="pila-fina" role="radiogroup" aria-labelledby="horario">' + horarios + '</div></div>'
+
+    + '<button class="fila-toggle" role="switch" aria-checked="' + S.recordatorio + '" data-accion="recordatorio">'
+    + '<span class="ico">' + IC.campana + '</span>'
+    + '<span class="fila-toggle-txt"><b>Recordatorio diario</b>'
+    + '<span>' + (S.recordatorio ? 'Te avisamos ' + horarioActivo.toLowerCase() : 'Sin avisos por ahora') + '</span></span>'
+    + '<span class="palanca"><i></i></span></button>'
+
+    + '<div class="racha-caja">'
+    + '<span class="racha-num">' + r + '</span>'
+    + '<p><b>' + (r === 0 ? 'Empieza tu racha hoy' : 'días seguidos') + '</b>'
+    + (S.hechos.has(S.hoy) ? 'Hoy ya está marcado. Nos vemos mañana.' : 'Aún no marcas el día de hoy.') + '</p></div>'
+
+    + '<div class="pila-fina">'
+    + '<button class="enlace" data-accion="abrir-porque"><span class="glifo">' + IC.chispa + '</span>'
+    + '<b>¿Por qué funciona?</b><span class="flecha">' + IC.der + '</span></button>'
+    + '<button class="enlace" data-accion="abrir-errores"><span class="glifo">' + IC.alerta + '</span>'
+    + '<b>Errores a evitar</b><span class="flecha">' + IC.der + '</span></button>'
+    + '</div>'
+
+    + avisoLegal + '</div>';
+}
+
+function vistaReceta(){
+  const ingredientes = [
+    { ico:'frasco', nombre:'Miel cruda oscura',  nota:'Añádela al final, nunca al agua caliente', medida:'1 cda<br>15 ml' },
+    { ico:'canela', nombre:'Canela de Ceilán',   nota:'En polvo, nunca Cassia',                   medida:'½ cdta' },
+    { ico:'raiz',   nombre:'Cúrcuma en polvo',   nota:'De color naranja intenso',                 medida:'¼ cdta' },
+    { ico:'termo',  nombre:'Agua tibia',         nota:'A 40–45 °C, nunca hirviendo',              medida:'100 ml' }
+  ].map(i =>
+    '<div class="ingr"><span class="glifo">' + IC[i.ico] + '</span>'
+    + '<span class="ingr-txt"><b>' + i.nombre + '</b><span>' + i.nota + '</span></span>'
+    + '<span class="medida">' + i.medida + '</span></div>'
+  ).join('')
+  + '<div class="ingr' + (enMes2() ? '' : ' ingr-bloqueado') + '">'
+  + '<span class="glifo">' + (enMes2() ? IC.pimienta : IC.candado) + '</span>'
+  + '<span class="ingr-txt"><b>Pimienta negra</b><span>'
+  + (enMes2() ? 'Ya disponible: mejora la absorción' : 'Solo desde el mes 2') + '</span></span>'
+  + '<span class="medida">1 pizca</span></div>';
+
+  const pasos = PASOS.map((txt, i) =>
+    '<button class="paso" role="checkbox" aria-checked="' + S.pasos[i] + '" data-accion="paso" data-i="' + i + '">'
+    + '<span class="casilla">' + IC.cheque + '</span>'
+    + '<span class="paso-txt"><span class="paso-num">Paso ' + (i + 1) + '</span><p>' + txt + '</p>'
+    + (i === 1 && enMes2()
+        ? '<span class="nota-mes2">' + IC.pimienta + '<span>Mes 2: añade aquí la pizca de pimienta negra.</span></span>'
+        : '')
+    + '</span></button>'
+  ).join('');
+
+  const hechos = S.pasos.filter(Boolean).length;
+
+  return cabecera() + '<div class="lienzo">'
+
+    + '<div><h1 class="titular">La receta</h1>'
+    + '<p class="bajada">Una taza, cinco pasos, menos de tres minutos.</p></div>'
+
+    + '<p class="rotulo">Ingredientes</p>'
+    + '<div class="tarjeta">' + ingredientes + '</div>'
+
+    + '<button class="btn btn-lleno btn-ancho" data-accion="abrir-crono">' + IC.crono + 'Abrir temporizador guiado</button>'
+
+    + '<p class="rotulo">Preparación · ' + hechos + ' de 5</p>'
+    + '<div class="pila-fina">' + pasos + '</div>'
+    + '<button class="btn btn-borde btn-fino btn-ancho" data-accion="reiniciar-pasos">' + IC.reinicio + 'Reiniciar pasos</button>'
+
+    + '<p class="rotulo">Regla del mes 2</p>'
+    + '<button class="fila-toggle" role="switch" aria-checked="' + S.mes2 + '" data-accion="mes2">'
+    + '<span class="ico">' + IC.pimienta + '</span>'
+    + '<span class="fila-toggle-txt"><b>Ya llevo más de un mes</b>'
+    + '<span>' + (S.mes2 ? 'Pimienta negra desbloqueada en el paso 2' : 'Demostración: desbloquea la pimienta negra') + '</span></span>'
+    + '<span class="palanca"><i></i></span></button>'
+    + (enMes2()
+        ? '<div class="consejo">' + IC.info + '<p><b>Estás en el mes 2.</b> Añade <b>una pizca</b> de pimienta negra junto con la cúrcuma: es la cantidad justa para mejorar su absorción sin alterar el sabor.</p></div>'
+        : '')
+
+    + avisoLegal + '</div>';
+}
+
+function ilustracionCeilan(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '<rect x="16" y="40" width="68" height="26" rx="13" fill="#E3B87C"/>'
+    + '<rect x="16" y="40" width="68" height="26" rx="13" fill="none" stroke="#C9821B" stroke-width="1.6" opacity=".5"/>'
+    + '<path d="M34 41v24M48 41v24M62 41v24" stroke="#C9821B" stroke-width="1.2" opacity=".38"/>'
+    + '<ellipse cx="78" cy="53" rx="11" ry="13" fill="#F0D3A8" stroke="#C9821B" stroke-width="1.6"/>'
+    + '<ellipse cx="78" cy="53" rx="8" ry="9.6" fill="none" stroke="#C9821B" stroke-width="1.1" opacity=".8"/>'
+    + '<ellipse cx="78" cy="53" rx="5.4" ry="6.4" fill="none" stroke="#C9821B" stroke-width="1.1" opacity=".7"/>'
+    + '<ellipse cx="78" cy="53" rx="3" ry="3.4" fill="none" stroke="#C9821B" stroke-width="1.1" opacity=".6"/>'
+    + '<path d="M22 30c4-4 9-4 13 0" stroke="#7FA86B" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M25.4 76.6c3.6 3.4 8 3.4 11.6 0" stroke="#7FA86B" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '</svg>';
+}
+function ilustracionCassia(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '<rect x="16" y="34" width="66" height="38" rx="17" fill="#8A5426"/>'
+    + '<rect x="16" y="34" width="66" height="38" rx="17" fill="none" stroke="#5E3617" stroke-width="1.8" opacity=".6"/>'
+    + '<path d="M36 35v36M54 35v36" stroke="#5E3617" stroke-width="1.4" opacity=".45"/>'
+    + '<ellipse cx="76" cy="53" rx="12" ry="18" fill="#A2652F" stroke="#5E3617" stroke-width="1.8"/>'
+    + '<ellipse cx="76" cy="53" rx="4.6" ry="7.4" fill="#5E3617" opacity=".55"/>'
+    + '<path d="M22 26.4 32 16.4M32 26.4 22 16.4" stroke="#B4633A" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M22 83.6 32 73.6M32 83.6 22 73.6" stroke="#B4633A" stroke-width="2.6" stroke-linecap="round"/>'
+    + '</svg>';
+}
+
+function vistaCompras(){
+  const lista = COMPRAS.map(c =>
+    '<button class="compra" role="checkbox" aria-checked="' + S.compras[c.id] + '" data-accion="compra" data-id="' + c.id + '">'
+    + '<span class="casilla">' + IC.cheque + '</span>'
+    + '<span class="compra-txt"><b>' + c.nombre + '</b><span>' + c.nota + '</span></span></button>'
+  ).join('');
+
+  const restantes = COMPRAS.filter(c => !S.compras[c.id]).length;
+
+  const criterios = [
+    { clave:'Color',   si:'Clara, canela pálida', no:'Marrón rojizo oscuro' },
+    { clave:'Textura', si:'Quebradiza, se rompe con los dedos', no:'Dura como madera' },
+    { clave:'Corte',   si:'Muchas capas finas enrolladas', no:'Una sola capa gruesa' }
+  ].map(c =>
+    '<div class="criterio"><span class="criterio-clave">' + c.clave + '</span>'
+    + '<span class="si"><b>Ceilán ·</b> ' + c.si + '</span>'
+    + '<span class="no"><b>Cassia ·</b> ' + c.no + '</span></div>'
+  ).join('');
+
+  const chips = PAISES.map(p =>
+    '<button class="pais" aria-pressed="' + (S.pais === p.id) + '" data-accion="pais" data-id="' + p.id + '">'
+    + '<span class="bandera">' + p.bandera + '</span>' + p.nombre + '</button>'
+  ).join('');
+
+  const paisActivo = PAISES.find(p => p.id === S.pais);
+
+  return cabecera() + '<div class="lienzo">'
+
+    + '<div><h1 class="titular">Tu lista de compras</h1>'
+    + '<p class="bajada">' + (
+        restantes === 0 ? 'Lista completa: ya tienes todo lo necesario.'
+      : restantes === 4 ? 'Cuatro cosas y tienes el ritual entero.'
+      : 'Te faltan ' + restantes + ' de 4.') + '</p></div>'
+
+    + '<div class="pila-fina">' + lista + '</div>'
+
+    + '<p class="rotulo">Test de 30 segundos</p>'
+    + '<div class="tarjeta">'
+    + '<p class="bajada" style="margin:0 0 14px">Mira la canela antes de comprarla. En medio minuto sabes cuál te llevas.</p>'
+    + '<div class="duelo">'
+    + '<div class="duelo-col buena">' + ilustracionCeilan()
+    + '<div class="duelo-tit">Ceilán</div><span class="duelo-veredicto">Esta sí</span></div>'
+    + '<div class="duelo-col mala">' + ilustracionCassia()
+    + '<div class="duelo-tit">Cassia</div><span class="duelo-veredicto">Esta no</span></div>'
+    + '</div>'
+    + '<div style="margin-top:14px">' + criterios + '</div>'
+    + '</div>'
+
+    + '<p class="rotulo">Dónde comprarla</p>'
+    + '<div class="paises" role="group" aria-label="Elige tu país">' + chips + '</div>'
+    + '<div class="consejo">' + IC.brujula + '<p>' + paisActivo.consejo + '</p></div>'
+
+    + '<p class="presupuesto">Presupuesto estimado: <b>$7 – $20 USD</b> al mes.</p>'
+
+    + avisoLegal + '</div>';
+}
+
+function vistaProgreso(){
+  const celdas = [];
+  for (let d = 1; d <= S.ciclo; d++){
+    const clases = ['dia'];
+    if (S.hechos.has(d)) clases.push('hecho');
+    else if (d < S.hoy) clases.push('perdido');
+    if (d === S.hoy) clases.push('hoy');
+    if (d > S.hoy) clases.push('futuro');
+    celdas.push('<div class="' + clases.join(' ') + '">' + d + '</div>');
+  }
+
+  const r = racha();
+  const total = S.hechos.size;
+  const hoyHecho = S.hechos.has(S.hoy);
+  const pct = enMes2() ? 100 : Math.round(Math.min(100, (S.hoy / S.ciclo) * 100));
+
+  return cabecera() + '<div class="lienzo">'
+
+    + '<div><h1 class="titular">Tu progreso</h1>'
+    + '<p class="bajada">Día ' + S.hoy + ' de tu primer ciclo de ' + S.ciclo + ' días.</p></div>'
+
+    + '<div class="metrica">'
+    + '<div class="metrica-caja"><span>Racha actual</span><b>' + r + '</b><em>días seguidos</em></div>'
+    + '<div class="metrica-caja"><span>Total</span><b>' + total + '</b><em>tomas registradas</em></div>'
+    + '</div>'
+
+    + '<button class="btn ' + (hoyHecho ? 'btn-hecho' : 'btn-lleno') + ' btn-ancho" data-accion="marcar-hoy">'
+    + (hoyHecho ? IC.cheque + 'Hoy ya está marcado' : IC.gotaSimple + 'Marcar la toma de hoy') + '</button>'
+
+    + '<p class="rotulo">Ciclo en curso</p>'
+    + '<div class="tarjeta"><div class="rejilla">' + celdas.join('') + '</div>'
+    + '<div class="leyenda" style="margin-top:14px">'
+    + '<span><i style="background:var(--salvia)"></i>Completado</span>'
+    + '<span><i style="background:var(--papel-alto);border:2px solid var(--ambar-hondo)"></i>Hoy</span>'
+    + '<span><i style="border:1.5px dashed var(--linea-fuerte)"></i>Sin marcar</span>'
+    + '</div></div>'
+
+    + '<p class="rotulo">Regla del mes 2</p>'
+    + '<div class="tarjeta">'
+    + '<span class="insignia ' + (enMes2() ? 'activa' : 'espera') + '">'
+    + (enMes2() ? IC.cheque + 'Mes 2 activo' : IC.calendario + 'Mes 1 en curso') + '</span>'
+    + '<p style="margin:12px 0 0;font-size:13.5px;line-height:1.55;color:var(--tinta-media)">'
+    + (enMes2()
+        ? 'Ya puedes añadir <b>una pizca de pimienta negra</b> junto con la cúrcuma en el paso 2.'
+        : 'Faltan <b>' + diasParaMes2() + ' días</b> para añadir la pizca de pimienta negra al paso 2.')
+    + '</p>'
+    + '<div class="barra"><i style="width:' + pct + '%"></i></div>'
+    + '</div>'
+
+    + avisoLegal + '</div>';
+}
+
+function capaPorque(){
+  const motivos = [
+    { ico:'frasco', titulo:'Miel cruda', texto:'Actúa como vehículo natural y conserva enzimas que la miel muy procesada pierde.' },
+    { ico:'canela', titulo:'Canela SOLO de Ceilán', texto:'La Cassia tiene cumarina; para un ritual diario, Ceilán es la opción segura.' },
+    { ico:'raiz',   titulo:'Cúrcuma', texto:'Sola se absorbe mal; con miel, agua tibia y una pizca de pimienta negra mejora notablemente.' }
+  ].map(m =>
+    '<div class="motivo"><span class="glifo">' + IC[m.ico] + '</span>'
+    + '<span><b>' + m.titulo + '</b><p>' + m.texto + '</p></span></div>'
+  ).join('');
+
+  return '<div class="capa">'
+    + '<div class="capa-cab"><button class="volver" data-accion="cerrar-capa" aria-label="Volver">' + IC.izq + '</button>'
+    + '<h2>¿Por qué funciona?</h2></div>'
+    + '<div class="vista"><div class="lienzo" style="padding-top:20px">'
+    + '<p class="bajada" style="max-width:36ch">Tres ingredientes corrientes, elegidos por una razón concreta cada uno.</p>'
+    + '<div class="tarjeta">' + motivos + '</div>'
+    + '<div class="cierre">' + IC.panal
+    + 'Los tres juntos se potencian: la miel transporta, la canela acompaña y la cúrcuma se absorbe mejor.</div>'
+    + avisoLegal + '</div></div></div>';
+}
+
+function capaErrores(){
+  const items = ERRORES.map(e =>
+    '<div class="error-item"><span class="glifo">' + IC[e.ico] + '</span>'
+    + '<span><b>' + e.titulo + '</b><p>' + e.nota + '</p></span></div>'
+  ).join('');
+
+  return '<div class="capa">'
+    + '<div class="capa-cab"><button class="volver" data-accion="cerrar-capa" aria-label="Volver">' + IC.izq + '</button>'
+    + '<h2>Errores a evitar</h2></div>'
+    + '<div class="vista"><div class="lienzo" style="padding-top:20px">'
+    + '<p class="bajada" style="max-width:36ch">Seis descuidos que le quitan el sentido al ritual. Ninguno cuesta nada evitarlo.</p>'
+    + '<div class="pila-fina">' + items + '</div>'
+    + avisoLegal + '</div></div></div>';
+}
+
+/* ---------- Temporizador ---------- */
+const C_ANILLO = 2 * Math.PI * 62;
+
+function capaCrono(){
+  const f = FASES[T.fase];
+  const puntos = FASES.map((_, i) =>
+    '<span class="punto ' + (T.fin || i < T.fase ? 'listo' : (i === T.fase ? 'activo' : '')) + '"></span>'
+  ).join('');
+
+  return '<div class="capa">'
+    + '<div class="capa-cab"><button class="volver" data-accion="cerrar-capa" aria-label="Cerrar temporizador">' + IC.cerrar + '</button>'
+    + '<h2>Temporizador guiado</h2></div>'
+    + '<div class="crono">'
+    + '<span class="crono-fase" id="cronoFase">' + (T.fin ? 'Secuencia completa' : 'Fase ' + (T.fase + 1) + ' de ' + FASES.length + ' · paso ' + f.paso) + '</span>'
+    + '<div class="anillo"><svg viewBox="0 0 140 140">'
+    + '<defs><linearGradient id="degCrono" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#F3BE63"/><stop offset="1" stop-color="#C9821B"/></linearGradient></defs>'
+    + '<circle class="anillo-pista" cx="70" cy="70" r="62"/>'
+    + '<circle class="anillo-avance" id="anilloAvance" cx="70" cy="70" r="62" '
+    + 'stroke-dasharray="' + C_ANILLO.toFixed(2) + '" stroke-dashoffset="0"/></svg>'
+    + '<div class="anillo-centro"><span class="crono-num" id="cronoNum">00</span>'
+    + '<span class="crono-seg" id="cronoSeg">segundos</span></div></div>'
+    + '<div class="crono-puntos">' + puntos + '</div>'
+    + '<div aria-live="polite"><h3 class="crono-tit" id="cronoTit">' + f.titulo + '</h3>'
+    + '<p class="crono-desc" id="cronoDesc">' + f.desc + '</p></div>'
+    + '<div class="crono-mandos">'
+    + '<button class="btn btn-borde" id="cronoReset" data-accion="crono-reiniciar">' + IC.reinicio + 'Reiniciar</button>'
+    + '<button class="btn btn-lleno" id="cronoPlay" data-accion="crono-play">' + IC.play + 'Iniciar</button>'
+    + '</div>'
+    + '<div id="cronoFinal"></div>'
+    + '</div></div>';
+}
+
+function pintaCrono(){
+  const num = document.getElementById('cronoNum');
+  if (!num) return;
+  const f = FASES[T.fase];
+  const totalMs = f.seg * 1000;
+  const seg = Math.ceil(T.restanteMs / 1000);
+
+  if (T.fin){
+    num.innerHTML = IC.cheque;
+    document.getElementById('cronoSeg').textContent = 'Completo';
+  } else {
+    num.textContent = String(Math.max(0, seg)).padStart(2, '0');
+    document.getElementById('cronoSeg').textContent = 'segundos';
+  }
+
+  const anillo = document.getElementById('anilloAvance');
+  const frac = T.fin ? 1 : Math.max(0, Math.min(1, T.restanteMs / totalMs));
+  anillo.setAttribute('stroke-dashoffset', (C_ANILLO * (1 - frac)).toFixed(2));
+  anillo.classList.toggle('completo', T.fin);
+
+  document.getElementById('cronoTit').textContent = T.fin ? '¡Listo!' : f.titulo;
+  document.getElementById('cronoDesc').textContent = T.fin
+    ? 'Ahora añade la miel al final e intégrala suave. Bébela de inmediato.'
+    : f.desc;
+  document.getElementById('cronoFase').textContent = T.fin
+    ? 'Secuencia completa'
+    : 'Fase ' + (T.fase + 1) + ' de ' + FASES.length + ' · paso ' + f.paso;
+
+  // Al terminar sobra el botón de reproducir: "Reiniciar" ya cubre repetir la secuencia.
+  const play = document.getElementById('cronoPlay');
+  play.hidden = T.fin;
+  document.getElementById('cronoReset').innerHTML = IC.reinicio + (T.fin ? 'Repetir la secuencia' : 'Reiniciar');
+  if (!T.fin){
+    play.innerHTML = (T.corriendo ? IC.pausa + 'Pausar' : IC.play + (T.restanteMs < f.seg * 1000 ? 'Continuar' : 'Iniciar'));
+  }
+
+  const puntos = document.querySelectorAll('.punto');
+  puntos.forEach((p, i) => {
+    p.className = 'punto ' + (T.fin || i < T.fase ? 'listo' : (i === T.fase ? 'activo' : ''));
+  });
+
+  const final = document.getElementById('cronoFinal');
+  final.innerHTML = T.fin
+    ? '<div class="crono-final"><b>Pasos 2 y 3 completados</b>'
+      + '<p>Te queda añadir la miel y bebértela en sorbos lentos.</p>'
+      + '<button class="btn btn-lleno btn-fino btn-ancho" data-accion="crono-marcar">' + IC.cheque + 'Marcar en la receta</button></div>'
+    : '';
+}
+
+function tic(ahora){
+  if (!T.corriendo) return;
+  const dt = ahora - T.ultimoTic;
+  T.ultimoTic = ahora;
+  T.restanteMs -= dt;
+
+  if (T.restanteMs <= 0){
+    if (T.fase < FASES.length - 1){
+      T.fase++;
+      T.restanteMs = FASES[T.fase].seg * 1000;
+      brindis('Fase ' + (T.fase + 1) + ': ' + FASES[T.fase].titulo);
+    } else {
+      T.restanteMs = 0;
+      T.corriendo = false;
+      T.fin = true;
+      brindis('Temporizador completo');
+      pintaCrono();
+      return;
+    }
+  }
+  pintaCrono();
+  T.rafId = requestAnimationFrame(tic);
+}
+
+function cronoPlay(){
+  if (T.fin) return;
+  T.corriendo = !T.corriendo;
+  if (T.corriendo){
+    T.ultimoTic = performance.now();
+    T.rafId = requestAnimationFrame(tic);
+  } else {
+    cancelAnimationFrame(T.rafId);
+  }
+  pintaCrono();
+}
+
+function cronoReiniciar(){
+  cancelAnimationFrame(T.rafId);
+  T.fase = 0;
+  T.restanteMs = FASES[0].seg * 1000;
+  T.corriendo = false;
+  T.fin = false;
+  pintaCrono();
+}
+
+/* ============================================================
+   5 · Pintado
+   ============================================================ */
+const PESTANAS = [
+  { id:'inicio',   ico:'casa',    nombre:'Inicio' },
+  { id:'receta',   ico:'taza',    nombre:'Receta' },
+  { id:'compras',  ico:'cesta',   nombre:'Compras' },
+  { id:'progreso', ico:'grafico', nombre:'Progreso' }
+];
+
+const VISTAS = { inicio:vistaInicio, receta:vistaReceta, compras:vistaCompras, progreso:vistaProgreso };
+
+function pintaPestanas(){
+  $('#pestanas').innerHTML = PESTANAS.map(p =>
+    '<button class="pest" role="tab" aria-selected="' + (S.pestana === p.id) + '" '
+    + 'data-accion="pestana" data-id="' + p.id + '">' + IC[p.ico] + '<span>' + p.nombre + '</span></button>'
+  ).join('');
+}
+
+function pinta(conservarScroll){
+  const vista = $('#vista');
+  const y = vista.scrollTop;
+  vista.innerHTML = VISTAS[S.pestana]();
+  pintaPestanas();
+  vista.scrollTop = conservarScroll ? y : (S.scroll[S.pestana] || 0);
+
+  const capa = $('#capa');
+  if (S.capa === 'porque')       capa.innerHTML = capaPorque();
+  else if (S.capa === 'errores') capa.innerHTML = capaErrores();
+  else if (S.capa === 'crono'){  capa.innerHTML = capaCrono(); pintaCrono(); }
+  else capa.innerHTML = '';
+}
+
+function abreCapa(cual){
+  S.scroll[S.pestana] = $('#vista').scrollTop;
+  S.capa = cual;
+  if (cual === 'crono') cronoReiniciar();
+  pinta(true);
+  const foco = $('#capa .volver');
+  if (foco) foco.focus({ preventScroll:true });
+}
+
+function cierraCapa(){
+  cancelAnimationFrame(T.rafId);
+  T.corriendo = false;
+  S.capa = null;
+  pinta(true);
+}
+
+/* ============================================================
+   6 · Interacción
+   ============================================================ */
+document.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('[data-accion]');
+  if (!btn) return;
+  const a = btn.dataset.accion;
+  const id = btn.dataset.id;
+
+  switch (a){
+    case 'pestana':
+      if (S.pestana === id) { $('#vista').scrollTo({ top:0, behavior:'smooth' }); return; }
+      S.scroll[S.pestana] = $('#vista').scrollTop;
+      S.pestana = id;
+      pinta(false);
+      break;
+
+    case 'ir-compras': S.pestana = 'compras'; pinta(false); break;
+    case 'ir-receta':  S.pestana = 'receta';  pinta(false); break;
+    case 'ir-horario': {
+      const destino = document.getElementById('horario');
+      if (destino) destino.scrollIntoView({ behavior:'smooth', block:'start' });
+      break;
+    }
+
+    case 'horario':
+      S.horario = id;
+      pinta(true);
+      brindis('Horario: ' + HORARIOS.find(h => h.id === id).titulo);
+      break;
+
+    case 'recordatorio':
+      S.recordatorio = !S.recordatorio;
+      pinta(true);
+      brindis(S.recordatorio ? 'Recordatorio activado' : 'Recordatorio desactivado');
+      break;
+
+    case 'paso':
+      S.pasos[+btn.dataset.i] = !S.pasos[+btn.dataset.i];
+      pinta(true);
+      if (S.pasos.every(Boolean)) brindis('Receta completa. ¡Bébela ya!');
+      break;
+
+    case 'reiniciar-pasos':
+      S.pasos = S.pasos.map(() => false);
+      pinta(true);
+      brindis('Pasos reiniciados');
+      break;
+
+    case 'mes2':
+      S.mes2 = !S.mes2;
+      pinta(true);
+      brindis(S.mes2 ? 'Mes 2: pimienta desbloqueada' : 'Volviste al mes 1');
+      break;
+
+    case 'compra':
+      S.compras[id] = !S.compras[id];
+      pinta(true);
+      if (COMPRAS.every(c => S.compras[c.id])) brindis('Lista de compras completa');
+      break;
+
+    case 'pais':
+      S.pais = id;
+      pinta(true);
+      break;
+
+    case 'marcar-hoy':
+      if (S.hechos.has(S.hoy)){
+        S.hechos.delete(S.hoy);
+        pinta(true);
+        brindis('Hoy quedó sin marcar');
+      } else {
+        S.hechos.add(S.hoy);
+        pinta(true);
+        brindis('¡Día ' + S.hoy + ' completado! Racha de ' + racha());
+      }
+      break;
+
+    case 'abrir-porque':  abreCapa('porque');  break;
+    case 'abrir-errores': abreCapa('errores'); break;
+    case 'abrir-crono':   abreCapa('crono');   break;
+    case 'cerrar-capa':   cierraCapa();        break;
+
+    case 'crono-play':      cronoPlay(); break;
+    case 'crono-reiniciar': cronoReiniciar(); break;
+    case 'crono-marcar':
+      S.pasos[1] = true;
+      S.pasos[2] = true;
+      cierraCapa();
+      S.pestana = 'receta';
+      pinta(false);
+      brindis('Pasos 2 y 3 marcados');
+      break;
+  }
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && S.capa) cierraCapa();
+});
+
+pinta(false);
+})();
+</script>
+</body>
+</html>
